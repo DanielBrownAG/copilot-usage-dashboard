@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Copilot usage • Archon Gnosis</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#202020;--red:#eb0000;--rule:#d9d9d9;--soft:#f5f5f5}
+body{margin:0;background:white;color:var(--ink);font:16px/1.5 Calibri,"Segoe UI",Arial,sans-serif}
+main,.wrap{width:min(1280px,100% - 64px);margin:auto}
+main{padding:24px 0 32px}
+.row,nav,footer{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{width:224px;height:auto;display:block;margin:24px}
+.mast{border-bottom:1px solid var(--rule);gap:0}
+.meta{text-align:right;padding:16px 0}
+#badge{font-weight:bold}
+.title{padding-top:24px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,3vw,40px);letter-spacing:-.025em;line-height:1.2}
+h2{font-size:24px;line-height:1.25}
+p{margin-top:8px}
+small,footer,#stamp,section p,#notice,.pill,#tip{font-size:14px}
+small,#stamp,section p,footer{color:#505050}
+nav{gap:8px}
+button,input{font:inherit;border:1px solid #767676;border-radius:8px;background:white;padding:8px 16px;color:inherit;max-width:100%;min-width:0}
+button{cursor:pointer;font-weight:bold;background:var(--soft)}
+button:hover{border-color:var(--ink);background:var(--rule)}
+button.on{background:var(--red);color:white;border-color:var(--red)}
+button.on:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+article,section{background:white;border:1px solid var(--rule);border-radius:8px;padding:24px;min-width:0}
+article{font-weight:bold}
+strong{display:block;font-size:40px;letter-spacing:-.025em;line-height:1.25;margin:8px 0}
+article small{font-weight:400}
+.panels{grid-template-columns:1.85fr 1fr}
+section{margin-bottom:16px}.grid section{margin:0}
+#chart{position:relative;margin-top:24px}svg{display:block;width:100%;overflow:visible}
+#tip{position:absolute;background:var(--ink);color:white;pointer-events:none;padding:8px;border-radius:8px;top:0}
+#apps{margin-top:16px}
+#apps .row{gap:8px}
+.bar{height:6px;background:var(--soft);margin:0 0 8px}.bar div{height:100%;background:var(--ink)}
+.empty{padding:32px 16px;text-align:center;background:var(--soft);border-radius:8px;margin-top:16px}
+.scroll{overflow:auto;max-height:430px;margin-top:16px}
+table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:16px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{background:var(--soft);position:sticky;top:0}
+td small{display:block}
+#people td:last-child{white-space:normal;min-width:176px}
+tr:hover{background:var(--soft)}
+.pill{background:var(--ink);color:white;padding:4px 8px;border-radius:8px;font-weight:bold}
+.idle{background:var(--soft);color:var(--ink)}
+#notice:not(:empty){background:var(--soft);border-left:4px solid var(--red);padding:16px;margin-bottom:16px;overflow-wrap:anywhere}
+footer{justify-content:flex-start}a{color:var(--ink);font-weight:bold;text-underline-offset:4px}a:hover{color:var(--red)}
+@media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}.panels{grid-template-columns:1fr}article,section{padding:16px}}
+@media(max-width:680px){main,.wrap{width:calc(100% - 32px)}.meta{text-align:left;padding:0 0 16px;width:100%}.brand{width:220px}.title{padding-top:16px}input{width:100%}nav button{padding:8px}nav{width:100%}nav button{flex:1;white-space:nowrap}th,td{padding:8px}}
+@media(max-width:520px){#cards{grid-template-columns:1fr;gap:8px}article{display:grid;grid-template-columns:1fr auto;align-items:center}article small{grid-column:1}strong{grid-column:2;grid-row:1/3;margin:0;font-size:32px}}
+@media(max-width:305px){.brand{display:none}.meta{padding-top:16px}nav button{flex:auto}}
+select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #aaa;background:white;color:inherit;max-width:100%}
+.filters{margin-bottom:16px}label{font-weight:bold}label input,label select{margin-left:6px;font-weight:400}
+#price{width:135px}#heat{display:grid;gap:4px;grid-template-rows:repeat(7,21px);grid-auto-flow:column;grid-auto-columns:minmax(18px,1fr);overflow:auto;margin-top:20px}
+#heat button{border:0;padding:0;border-radius:4px;font-size:12px}
+#heat button:hover,#heat button:focus{outline:2px solid #222;outline-offset:-2px}
+#heat span{font-size:13px;color:#555;min-width:34px}
+#split .row{margin:18px 0 6px}.bar{border-radius:6px;overflow:hidden;height:8px}
+#apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+#apps button{text-align:left;background:white;border:1px solid var(--rule);font-weight:600}
+#apps button:hover,#apps button.on{border-color:#eb0000;color:#202020;background:#fff7f7}
+#apps .bar{margin:7px 0 4px}#apps small{font-weight:400}
+#cost{margin-top:18px}#cost b{font-size:24px;display:block}
+#people button{border:0;padding:0;background:transparent;text-decoration:underline}
+#chart{margin-bottom:10px}#comparison{margin-top:22px;border-top:1px solid var(--rule);padding-top:16px}
+@media(max-width:680px){#heat{grid-auto-columns:minmax(19px,1fr)}label select,label input{margin:4px 0}nav button{flex:1 0 40%}#apps{grid-template-columns:1fr 1fr}#apps button{padding:8px;min-width:0}#apps small{display:block}}[hidden]{display:none!important}.views{display:flex;gap:8px;padding:0 0 20px;margin:0 0 20px;border-bottom:1px solid var(--rule)}
+#access{padding:12px 16px;background:var(--soft);border-left:4px solid var(--ink);margin-bottom:16px;overflow-wrap:anywhere}
+#access div+div{margin-top:5px}#agentCards strong{font-size:clamp(24px,3vw,38px);overflow-wrap:anywhere}
+#inventory td:first-child{white-space:normal;min-width:180px;max-width:360px;overflow-wrap:anywhere}
+#creditChart .bars{display:flex;align-items:end;gap:4px;height:125px;margin-top:18px;border-bottom:1px solid var(--rule)}
+.bars button{flex:1;border:0;border-radius:3px 3px 0 0;min-height:4px;padding:0;background:#eee}
+#creditChart small{display:block;margin-top:6px}
+@media(max-width:680px){#agentCards{grid-template-columns:1fr 1fr;gap:8px}#agentCards article{display:block}#agentCards strong{margin:8px 0}.views button{flex:1}#access{font-size:14px}}
+</style></head><body>
+<header><div class="wrap">
+<div class="row mast"><img class="brand" alt="Archon Gnosis" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjUxNCIgaGVpZ2h0PSI5NzYiIHZpZXdCb3g9IjAgMCAyNTE0IDk3NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTExODYuODIgNDM1Ljg2NEgxMDc3Ljg1TDEwNTkuODIgNDg4SDEwMDIuMTlMMTEwMC41OCAyMTMuOTkySDExNjQuNDhMMTI2Mi44NyA0ODhIMTIwNC44NkwxMTg2LjgyIDQzNS44NjRaTTExNzEuOTMgMzkxLjk2TDExMzIuMzQgMjc3LjQ5NkwxMDkyLjc0IDM5MS45NkgxMTcxLjkzWk0xNDAxLjU3IDQ4OEwxMzQxLjIgMzgxLjM3NkgxMzE1LjMzVjQ4OEgxMjYwLjQ1VjIxNC4zODRIMTM2My4xNUMxMzg0LjMyIDIxNC4zODQgMTQwMi4zNSAyMTguMTczIDE0MTcuMjUgMjI1Ljc1MkMxNDMyLjE1IDIzMy4wNjkgMTQ0My4yNSAyNDMuMTMxIDE0NTAuNTcgMjU1LjkzNkMxNDU4LjE1IDI2OC40OCAxNDYxLjk0IDI4Mi41OTIgMTQ2MS45NCAyOTguMjcyQzE0NjEuOTQgMzE2LjMwNCAxNDU2LjcxIDMzMi42MzcgMTQ0Ni4yNiAzNDcuMjcyQzE0MzUuOCAzNjEuNjQ1IDE0MjAuMjUgMzcxLjU3NiAxMzk5LjYxIDM3Ny4wNjRMMTQ2NS4wNyA0ODhIMTQwMS41N1pNMTMxNS4zMyAzNDAuMjE2SDEzNjEuMTlDMTM3Ni4wOSAzNDAuMjE2IDEzODcuMiAzMzYuNjg4IDEzOTQuNTEgMzI5LjYzMkMxNDAxLjgzIDMyMi4zMTUgMTQwNS40OSAzMTIuMjUzIDE0MDUuNDkgMjk5LjQ0OEMxNDA1LjQ5IDI4Ni45MDQgMTQwMS44MyAyNzcuMjM1IDEzOTQuNTEgMjcwLjQ0QzEzODcuMiAyNjMuMzg0IDEzNzYuMDkgMjU5Ljg1NiAxMzYxLjE5IDI1OS44NTZIMTMxNS4zM1YzNDAuMjE2Wk0xNDU5LjA1IDM1MC44QzE0NTkuMDUgMzIzLjg4MyAxNDY1LjA2IDI5OS44NCAxNDc3LjA4IDI3OC42NzJDMTQ4OS4zNiAyNTcuMjQzIDE1MDUuOTYgMjQwLjY0OCAxNTI2Ljg2IDIyOC44ODhDMTU0OC4wMyAyMTYuODY3IDE1NzEuNjggMjEwLjg1NiAxNTk3LjgxIDIxMC44NTZDMTYyOC4zOSAyMTAuODU2IDE2NTUuMTggMjE4LjY5NiAxNjc4LjE3IDIzNC4zNzZDMTcwMS4xNyAyNTAuMDU2IDE3MTcuMjQgMjcxLjc0NyAxNzI2LjM5IDI5OS40NDhIMTY2My4yOEMxNjU3LjAxIDI4Ni4zODEgMTY0OC4xMiAyNzYuNTgxIDE2MzYuNjIgMjcwLjA0OEMxNjI1LjM5IDI2My41MTUgMTYxMi4zMiAyNjAuMjQ4IDE1OTcuNDIgMjYwLjI0OEMxNTgxLjQ4IDI2MC4yNDggMTU2Ny4yNCAyNjQuMDM3IDE1NTQuNjkgMjcxLjYxNkMxNTQyLjQxIDI3OC45MzMgMTUzMi43NCAyODkuMzg3IDE1MjUuNjkgMzAyLjk3NkMxNTE4Ljg5IDMxNi41NjUgMTUxNS40OSAzMzIuNTA3IDE1MTUuNDkgMzUwLjhDMTUxNS40OSAzNjguODMyIDE1MTguODkgMzg0Ljc3MyAxNTI1LjY5IDM5OC42MjRDMTUzMi43NCA0MTIuMjEzIDE1NDIuNDEgNDIyLjc5NyAxNTU0LjY5IDQzMC4zNzZDMTU2Ny4yNCA0MzcuNjkzIDE1ODEuNDggNDQxLjM1MiAxNTk3LjQyIDQ0MS4zNTJDMTYxMi4zMiA0NDEuMzUyIDE2MjUuMzkgNDM4LjA4NSAxNjM2LjYyIDQzMS41NTJDMTY0OC4xMiA0MjQuNzU3IDE2NTcuMDEgNDE0LjgyNyAxNjYzLjI4IDQwMS43NkgxNzI2LjM5QzE3MTcuMjQgNDI5LjcyMyAxNzAxLjE3IDQ1MS41NDQgMTY3OC4xNyA0NjcuMjI0QzE2NTUuNDQgNDgyLjY0MyAxNjI4LjY1IDQ5MC4zNTIgMTU5Ny44MSA0OTAuMzUyQzE1NzEuNjggNDkwLjM1MiAxNTQ4LjAzIDQ4NC40NzIgMTUyNi44NiA0NzIuNzEyQzE1MDUuOTYgNDYwLjY5MSAxNDg5LjM2IDQ0NC4wOTYgMTQ3Ny4wOCA0MjIuOTI4QzE0NjUuMDYgNDAxLjc2IDE0NTkuMDUgMzc3LjcxNyAxNDU5LjA1IDM1MC44Wk0xOTYxLjAzIDIxNC4zODRWNDg4SDE5MDYuMTVWMzcxLjU3NkgxNzg4Ljk1VjQ4OEgxNzM0LjA3VjIxNC4zODRIMTc4OC45NVYzMjYuODg4SDE5MDYuMTVWMjE0LjM4NEgxOTYxLjAzWk0yMTAyLjg2IDQ5MC43NDRDMjA3Ny4yNSA0OTAuNzQ0IDIwNTMuNzMgNDg0LjczMyAyMDMyLjMgNDcyLjcxMkMyMDEwLjg3IDQ2MC42OTEgMTk5My44OCA0NDQuMDk2IDE5ODEuMzQgNDIyLjkyOEMxOTY4Ljc5IDQwMS40OTkgMTk2Mi41MiAzNzcuMzI1IDE5NjIuNTIgMzUwLjQwOEMxOTYyLjUyIDMyMy43NTIgMTk2OC43OSAyOTkuODQgMTk4MS4zNCAyNzguNjcyQzE5OTMuODggMjU3LjI0MyAyMDEwLjg3IDI0MC41MTcgMjAzMi4zIDIyOC40OTZDMjA1My43MyAyMTYuNDc1IDIwNzcuMjUgMjEwLjQ2NCAyMTAyLjg2IDIxMC40NjRDMjEyOC43MyAyMTAuNDY0IDIxNTIuMjUgMjE2LjQ3NSAyMTczLjQyIDIyOC40OTZDMjE5NC44NSAyNDAuNTE3IDIyMTEuNyAyNTcuMjQzIDIyMjMuOTkgMjc4LjY3MkMyMjM2LjUzIDI5OS44NCAyMjQyLjggMzIzLjc1MiAyMjQyLjggMzUwLjQwOEMyMjQyLjggMzc3LjMyNSAyMjM2LjUzIDQwMS40OTkgMjIyMy45OSA0MjIuOTI4QzIyMTEuNyA0NDQuMDk2IDIxOTQuODUgNDYwLjY5MSAyMTczLjQyIDQ3Mi43MTJDMjE1MS45OSA0ODQuNzMzIDIxMjguNDcgNDkwLjc0NCAyMTAyLjg2IDQ5MC43NDRaTTIxMDIuODYgNDQxLjc0NEMyMTE5LjMyIDQ0MS43NDQgMjEzMy44MyA0MzguMDg1IDIxNDYuMzcgNDMwLjc2OEMyMTU4LjkxIDQyMy4xODkgMjE2OC43MSA0MTIuNDc1IDIxNzUuNzcgMzk4LjYyNEMyMTgyLjgzIDM4NC43NzMgMjE4Ni4zNSAzNjguNzAxIDIxODYuMzUgMzUwLjQwOEMyMTg2LjM1IDMzMi4xMTUgMjE4Mi44MyAzMTYuMTczIDIxNzUuNzcgMzAyLjU4NEMyMTY4LjcxIDI4OC43MzMgMjE1OC45MSAyNzguMTQ5IDIxNDYuMzcgMjcwLjgzMkMyMTMzLjgzIDI2My41MTUgMjExOS4zMiAyNTkuODU2IDIxMDIuODYgMjU5Ljg1NkMyMDg2LjM5IDI1OS44NTYgMjA3MS43NiAyNjMuNTE1IDIwNTguOTUgMjcwLjgzMkMyMDQ2LjQxIDI3OC4xNDkgMjAzNi42MSAyODguNzMzIDIwMjkuNTUgMzAyLjU4NEMyMDIyLjUgMzE2LjE3MyAyMDE4Ljk3IDMzMi4xMTUgMjAxOC45NyAzNTAuNDA4QzIwMTguOTcgMzY4LjcwMSAyMDIyLjUgMzg0Ljc3MyAyMDI5LjU1IDM5OC42MjRDMjAzNi42MSA0MTIuNDc1IDIwNDYuNDEgNDIzLjE4OSAyMDU4Ljk1IDQzMC43NjhDMjA3MS43NiA0MzguMDg1IDIwODYuMzkgNDQxLjc0NCAyMTAyLjg2IDQ0MS43NDRaTTI0NzguNDUgNDg4SDI0MjMuNTdMMjI5OS4zMSAzMDAuMjMyVjQ4OEgyMjQ0LjQzVjIxMy45OTJIMjI5OS4zMUwyNDIzLjU3IDQwMi4xNTJWMjEzLjk5MkgyNDc4LjQ1VjQ4OFoiIGZpbGw9ImJsYWNrIi8+CjxwYXRoIGQ9Ik0xMTg1LjU2IDYwOC43MDRDMTE3OS4yOSA1OTcuMjA1IDExNzAuNjYgNTg4LjQ1MSAxMTU5LjY5IDU4Mi40NEMxMTQ4LjcxIDU3Ni40MjkgMTEzNS45MSA1NzMuNDI0IDExMjEuMjcgNTczLjQyNEMxMTA1LjA3IDU3My40MjQgMTA5MC43IDU3Ny4wODMgMTA3OC4xNSA1ODQuNEMxMDY1LjYxIDU5MS43MTcgMTA1NS44MSA2MDIuMTcxIDEwNDguNzUgNjE1Ljc2QzEwNDEuNyA2MjkuMzQ5IDEwMzguMTcgNjQ1LjAyOSAxMDM4LjE3IDY2Mi44QzEwMzguMTcgNjgxLjA5MyAxMDQxLjcgNjk3LjAzNSAxMDQ4Ljc1IDcxMC42MjRDMTA1Ni4wNyA3MjQuMjEzIDEwNjYuMTMgNzM0LjY2NyAxMDc4Ljk0IDc0MS45ODRDMTA5MS43NCA3NDkuMzAxIDExMDYuNjQgNzUyLjk2IDExMjMuNjIgNzUyLjk2QzExNDQuNTMgNzUyLjk2IDExNjEuNjUgNzQ3LjQ3MiAxMTc0Ljk4IDczNi40OTZDMTE4OC4zIDcyNS4yNTkgMTE5Ny4wNiA3MDkuNzA5IDEyMDEuMjQgNjg5Ljg0OEgxMTA3LjE2VjY0Ny45MDRIMTI1NS4zNFY2OTUuNzI4QzEyNTEuNjggNzE0LjgwNSAxMjQzLjg0IDczMi40NDUgMTIzMS44MiA3NDguNjQ4QzEyMTkuNzkgNzY0Ljg1MSAxMjA0LjI1IDc3Ny45MTcgMTE4NS4xNyA3ODcuODQ4QzExNjYuMzUgNzk3LjUxNyAxMTQ1LjE4IDgwMi4zNTIgMTEyMS42NiA4MDIuMzUyQzEwOTUuMjcgODAyLjM1MiAxMDcxLjM2IDc5Ni40NzIgMTA0OS45MyA3ODQuNzEyQzEwMjguNzYgNzcyLjY5MSAxMDEyLjAzIDc1Ni4wOTYgOTk5Ljc1MiA3MzQuOTI4Qzk4Ny43MzEgNzEzLjc2IDk4MS43MiA2ODkuNzE3IDk4MS43MiA2NjIuOEM5ODEuNzIgNjM1Ljg4MyA5ODcuNzMxIDYxMS44NCA5OTkuNzUyIDU5MC42NzJDMTAxMi4wMyA1NjkuMjQzIDEwMjguNzYgNTUyLjY0OCAxMDQ5LjkzIDU0MC44ODhDMTA3MS4zNiA1MjguODY3IDEwOTUuMTQgNTIyLjg1NiAxMTIxLjI3IDUyMi44NTZDMTE1Mi4xMSA1MjIuODU2IDExNzguOSA1MzAuNDM1IDEyMDEuNjMgNTQ1LjU5MkMxMjI0LjM3IDU2MC40ODggMTI0MC4wNSA1ODEuNTI1IDEyNDguNjcgNjA4LjcwNEgxMTg1LjU2Wk0xNTQxLjcyIDgwMEgxNDg2Ljg0TDEzNjIuNTggNjEyLjIzMlY4MDBIMTMwNy43VjUyNS45OTJIMTM2Mi41OEwxNDg2Ljg0IDcxNC4xNTJWNTI1Ljk5MkgxNTQxLjcyVjgwMFpNMTczNC43MiA4MDIuNzQ0QzE3MDkuMTEgODAyLjc0NCAxNjg1LjU5IDc5Ni43MzMgMTY2NC4xNiA3ODQuNzEyQzE2NDIuNzQgNzcyLjY5MSAxNjI1Ljc1IDc1Ni4wOTYgMTYxMy4yIDczNC45MjhDMTYwMC42NiA3MTMuNDk5IDE1OTQuMzkgNjg5LjMyNSAxNTk0LjM5IDY2Mi40MDhDMTU5NC4zOSA2MzUuNzUyIDE2MDAuNjYgNjExLjg0IDE2MTMuMiA1OTAuNjcyQzE2MjUuNzUgNTY5LjI0MyAxNjQyLjc0IDU1Mi41MTcgMTY2NC4xNiA1NDAuNDk2QzE2ODUuNTkgNTI4LjQ3NSAxNzA5LjExIDUyMi40NjQgMTczNC43MiA1MjIuNDY0QzE3NjAuNiA1MjIuNDY0IDE3ODQuMTIgNTI4LjQ3NSAxODA1LjI4IDU0MC40OTZDMTgyNi43MSA1NTIuNTE3IDE4NDMuNTcgNTY5LjI0MyAxODU1Ljg1IDU5MC42NzJDMTg2OC40IDYxMS44NCAxODc0LjY3IDYzNS43NTIgMTg3NC42NyA2NjIuNDA4QzE4NzQuNjcgNjg5LjMyNSAxODY4LjQgNzEzLjQ5OSAxODU1Ljg1IDczNC45MjhDMTg0My41NyA3NTYuMDk2IDE4MjYuNzEgNzcyLjY5MSAxODA1LjI4IDc4NC43MTJDMTc4My44NiA3OTYuNzMzIDE3NjAuMzQgODAyLjc0NCAxNzM0LjcyIDgwMi43NDRaTTE3MzQuNzIgNzUzLjc0NEMxNzUxLjE5IDc1My43NDQgMTc2NS42OSA3NTAuMDg1IDE3NzguMjQgNzQyLjc2OEMxNzkwLjc4IDczNS4xODkgMTgwMC41OCA3MjQuNDc1IDE4MDcuNjQgNzEwLjYyNEMxODE0LjY5IDY5Ni43NzMgMTgxOC4yMiA2ODAuNzAxIDE4MTguMjIgNjYyLjQwOEMxODE4LjIyIDY0NC4xMTUgMTgxNC42OSA2MjguMTczIDE4MDcuNjQgNjE0LjU4NEMxODAwLjU4IDYwMC43MzMgMTc5MC43OCA1OTAuMTQ5IDE3NzguMjQgNTgyLjgzMkMxNzY1LjY5IDU3NS41MTUgMTc1MS4xOSA1NzEuODU2IDE3MzQuNzIgNTcxLjg1NkMxNzE4LjI2IDU3MS44NTYgMTcwMy42MyA1NzUuNTE1IDE2OTAuODIgNTgyLjgzMkMxNjc4LjI4IDU5MC4xNDkgMTY2OC40OCA2MDAuNzMzIDE2NjEuNDIgNjE0LjU4NEMxNjU0LjM2IDYyOC4xNzMgMTY1MC44NCA2NDQuMTE1IDE2NTAuODQgNjYyLjQwOEMxNjUwLjg0IDY4MC43MDEgMTY1NC4zNiA2OTYuNzczIDE2NjEuNDIgNzEwLjYyNEMxNjY4LjQ4IDcyNC40NzUgMTY3OC4yOCA3MzUuMTg5IDE2OTAuODIgNzQyLjc2OEMxNzAzLjYzIDc1MC4wODUgMTcxOC4yNiA3NTMuNzQ0IDE3MzQuNzIgNzUzLjc0NFpNMjAyMS43MyA4MDIuNzQ0QzIwMDIuNjUgODAyLjc0NCAxOTg1LjQgNzk5LjQ3NyAxOTY5Ljk5IDc5Mi45NDRDMTk1NC44MyA3ODYuNDExIDE5NDIuODEgNzc3LjAwMyAxOTMzLjkyIDc2NC43MkMxOTI1LjA0IDc1Mi40MzcgMTkyMC40NiA3MzcuOTMzIDE5MjAuMiA3MjEuMjA4SDE5NzlDMTk3OS43OSA3MzIuNDQ1IDE5ODMuNzEgNzQxLjMzMSAxOTkwLjc2IDc0Ny44NjRDMTk5OC4wOCA3NTQuMzk3IDIwMDguMDEgNzU3LjY2NCAyMDIwLjU1IDc1Ny42NjRDMjAzMy4zNiA3NTcuNjY0IDIwNDMuNDIgNzU0LjY1OSAyMDUwLjc0IDc0OC42NDhDMjA1OC4wNiA3NDIuMzc2IDIwNjEuNzEgNzM0LjI3NSAyMDYxLjcxIDcyNC4zNDRDMjA2MS43MSA3MTYuMjQzIDIwNTkuMjMgNzA5LjU3OSAyMDU0LjI3IDcwNC4zNTJDMjA0OS4zIDY5OS4xMjUgMjA0My4wMyA2OTUuMDc1IDIwMzUuNDUgNjkyLjJDMjAyOC4xMyA2ODkuMDY0IDIwMTcuOTQgNjg1LjY2NyAyMDA0Ljg3IDY4Mi4wMDhDMTk4Ny4xIDY3Ni43ODEgMTk3Mi42IDY3MS42ODUgMTk2MS4zNiA2NjYuNzJDMTk1MC4zOSA2NjEuNDkzIDE5NDAuODUgNjUzLjc4NCAxOTMyLjc1IDY0My41OTJDMTkyNC45MSA2MzMuMTM5IDE5MjAuOTkgNjE5LjI4OCAxOTIwLjk5IDYwMi4wNEMxOTIwLjk5IDU4NS44MzcgMTkyNS4wNCA1NzEuNzI1IDE5MzMuMTQgNTU5LjcwNEMxOTQxLjI0IDU0Ny42ODMgMTk1Mi42MSA1MzguNTM2IDE5NjcuMjQgNTMyLjI2NEMxOTgxLjg4IDUyNS43MzEgMTk5OC42IDUyMi40NjQgMjAxNy40MiA1MjIuNDY0QzIwNDUuNjQgNTIyLjQ2NCAyMDY4LjUxIDUyOS4zODkgMjA4Ni4wMiA1NDMuMjRDMjEwMy43OSA1NTYuODI5IDIxMTMuNTkgNTc1LjkwNyAyMTE1LjQyIDYwMC40NzJIMjA1NS4wNUMyMDU0LjUzIDU5MS4wNjQgMjA1MC40OCA1ODMuMzU1IDIwNDIuOSA1NzcuMzQ0QzIwMzUuNTggNTcxLjA3MiAyMDI1Ljc4IDU2Ny45MzYgMjAxMy41IDU2Ny45MzZDMjAwMi43OCA1NjcuOTM2IDE5OTQuMTYgNTcwLjY4IDE5ODcuNjMgNTc2LjE2OEMxOTgxLjM1IDU4MS42NTYgMTk3OC4yMiA1ODkuNjI3IDE5NzguMjIgNjAwLjA4QzE5NzguMjIgNjA3LjM5NyAxOTgwLjU3IDYxMy41MzkgMTk4NS4yNyA2MTguNTA0QzE5OTAuMjQgNjIzLjIwOCAxOTk2LjI1IDYyNy4xMjggMjAwMy4zMSA2MzAuMjY0QzIwMTAuNjIgNjMzLjEzOSAyMDIwLjgyIDYzNi41MzYgMjAzMy44OCA2NDAuNDU2QzIwNTEuNjUgNjQ1LjY4MyAyMDY2LjE2IDY1MC45MDkgMjA3Ny4zOSA2NTYuMTM2QzIwODguNjMgNjYxLjM2MyAyMDk4LjMgNjY5LjIwMyAyMTA2LjQgNjc5LjY1NkMyMTE0LjUgNjkwLjEwOSAyMTE4LjU1IDcwMy44MjkgMjExOC41NSA3MjAuODE2QzIxMTguNTUgNzM1LjQ1MSAyMTE0Ljc2IDc0OS4wNCAyMTA3LjE5IDc2MS41ODRDMjA5OS42MSA3NzQuMTI4IDIwODguNSA3ODQuMTg5IDIwNzMuODcgNzkxLjc2OEMyMDU5LjIzIDc5OS4wODUgMjA0MS44NSA4MDIuNzQ0IDIwMjEuNzMgODAyLjc0NFpNMjIzMi43NyA1MjYuMzg0VjgwMEgyMTc3Ljg5VjUyNi4zODRIMjIzMi43N1pNMjM5My4yMyA4MDIuNzQ0QzIzNzQuMTUgODAyLjc0NCAyMzU2LjkgNzk5LjQ3NyAyMzQxLjQ4IDc5Mi45NDRDMjMyNi4zMiA3ODYuNDExIDIzMTQuMyA3NzcuMDAzIDIzMDUuNDIgNzY0LjcyQzIyOTYuNTMgNzUyLjQzNyAyMjkxLjk2IDczNy45MzMgMjI5MS43IDcyMS4yMDhIMjM1MC41QzIzNTEuMjggNzMyLjQ0NSAyMzU1LjIgNzQxLjMzMSAyMzYyLjI2IDc0Ny44NjRDMjM2OS41OCA3NTQuMzk3IDIzNzkuNTEgNzU3LjY2NCAyMzkyLjA1IDc1Ny42NjRDMjQwNC44NiA3NTcuNjY0IDI0MTQuOTIgNzU0LjY1OSAyNDIyLjIzIDc0OC42NDhDMjQyOS41NSA3NDIuMzc2IDI0MzMuMjEgNzM0LjI3NSAyNDMzLjIxIDcyNC4zNDRDMjQzMy4yMSA3MTYuMjQzIDI0MzAuNzMgNzA5LjU3OSAyNDI1Ljc2IDcwNC4zNTJDMjQyMC44IDY5OS4xMjUgMjQxNC41MiA2OTUuMDc1IDI0MDYuOTUgNjkyLjJDMjM5OS42MyA2ODkuMDY0IDIzODkuNDQgNjg1LjY2NyAyMzc2LjM3IDY4Mi4wMDhDMjM1OC42IDY3Ni43ODEgMjM0NC4xIDY3MS42ODUgMjMzMi44NiA2NjYuNzJDMjMyMS44OCA2NjEuNDkzIDIzMTIuMzQgNjUzLjc4NCAyMzA0LjI0IDY0My41OTJDMjI5Ni40IDYzMy4xMzkgMjI5Mi40OCA2MTkuMjg4IDIyOTIuNDggNjAyLjA0QzIyOTIuNDggNTg1LjgzNyAyMjk2LjUzIDU3MS43MjUgMjMwNC42MyA1NTkuNzA0QzIzMTIuNzQgNTQ3LjY4MyAyMzI0LjEgNTM4LjUzNiAyMzM4Ljc0IDUzMi4yNjRDMjM1My4zNyA1MjUuNzMxIDIzNzAuMSA1MjIuNDY0IDIzODguOTEgNTIyLjQ2NEMyNDE3LjE0IDUyMi40NjQgMjQ0MCA1MjkuMzg5IDI0NTcuNTEgNTQzLjI0QzI0NzUuMjggNTU2LjgyOSAyNDg1LjA4IDU3NS45MDcgMjQ4Ni45MSA2MDAuNDcySDI0MjYuNTVDMjQyNi4wMiA1OTEuMDY0IDI0MjEuOTcgNTgzLjM1NSAyNDE0LjM5IDU3Ny4zNDRDMjQwNy4wOCA1NzEuMDcyIDIzOTcuMjggNTY3LjkzNiAyMzg0Ljk5IDU2Ny45MzZDMjM3NC4yOCA1NjcuOTM2IDIzNjUuNjYgNTcwLjY4IDIzNTkuMTIgNTc2LjE2OEMyMzUyLjg1IDU4MS42NTYgMjM0OS43MSA1ODkuNjI3IDIzNDkuNzEgNjAwLjA4QzIzNDkuNzEgNjA3LjM5NyAyMzUyLjA3IDYxMy41MzkgMjM1Ni43NyA2MTguNTA0QzIzNjEuNzQgNjIzLjIwOCAyMzY3Ljc1IDYyNy4xMjggMjM3NC44IDYzMC4yNjRDMjM4Mi4xMiA2MzMuMTM5IDIzOTIuMzEgNjM2LjUzNiAyNDA1LjM4IDY0MC40NTZDMjQyMy4xNSA2NDUuNjgzIDI0MzcuNjUgNjUwLjkwOSAyNDQ4Ljg5IDY1Ni4xMzZDMjQ2MC4xMyA2NjEuMzYzIDI0NjkuOCA2NjkuMjAzIDI0NzcuOSA2NzkuNjU2QzI0ODYgNjkwLjEwOSAyNDkwLjA1IDcwMy44MjkgMjQ5MC4wNSA3MjAuODE2QzI0OTAuMDUgNzM1LjQ1MSAyNDg2LjI2IDc0OS4wNCAyNDc4LjY4IDc2MS41ODRDMjQ3MS4xIDc3NC4xMjggMjQ2MCA3ODQuMTg5IDI0NDUuMzYgNzkxLjc2OEMyNDMwLjczIDc5OS4wODUgMjQxMy4zNSA4MDIuNzQ0IDIzOTMuMjMgODAyLjc0NFoiIGZpbGw9ImJsYWNrIi8+CjxwYXRoIGQ9Ik0zMy44ODM2IDQ4OC41MDZDMzMuODgzNiA0ODguNTA2IDYyLjg0MTIgMjg3Ljk5MSAxNTEuMjU4IDE4NS45NzFDMjQ5LjE3NCA3Mi45OTEyIDQ3NS4xMzggNDYgNDc1LjEzOCA0NlY0ODguNTA2SDMzLjg4MzZaIiBmaWxsPSJ1cmwoI3BhaW50MF9yYWRpYWxfMl8yKSIvPgo8cGF0aCBkPSJNNTMuMzQxOCA0NzUuOTU2SDQ3NS4xMzdWNDg4LjUwOUg1My4zNDE4VjQ3NS45NTZaIiBmaWxsPSJ1cmwoI3BhaW50MV9saW5lYXJfMl8yKSIvPgo8cGF0aCBkPSJNNDc1LjEzNyA2Ni43MTMzTDQ3NS4xMzcgNDg4LjUwOUw0NjIuNTg0IDQ4OC41MDlMNDYyLjU4NCA2Ni43MTMzTDQ3NS4xMzcgNjYuNzEzM1oiIGZpbGw9InVybCgjcGFpbnQyX2xpbmVhcl8yXzIpIi8+CjxwYXRoIGQ9Ik01MTEuNTQ0IDQ2LjYyNzFDNTExLjU0NCA0Ni42MjcxIDcxMi4wNTkgNzUuNTg0OCA4MTQuMDc5IDE2NC4wMDJDOTI3LjA1OSAyNjEuOTE3IDk1NC4wNSA0ODcuODgyIDk1NC4wNSA0ODcuODgyTDUxMS41NDQgNDg3Ljg4Mkw1MTEuNTQ0IDQ2LjYyNzFaIiBmaWxsPSJ1cmwoI3BhaW50M19yYWRpYWxfMl8yKSIvPgo8cGF0aCBkPSJNNTI0LjA5NCA2Ni4wODU0TDUyNC4wOTQgNDg3Ljg4MUw1MTEuNTQxIDQ4Ny44ODFMNTExLjU0MSA2Ni4wODU0TDUyNC4wOTQgNjYuMDg1NFoiIGZpbGw9InVybCgjcGFpbnQ0X2xpbmVhcl8yXzIpIi8+CjxwYXRoIGQ9Ik05MzMuMzM4IDQ4Ny44ODFMNTExLjU0MiA0ODcuODgxTDUxMS41NDIgNDc1LjMyN0w5MzMuMzM4IDQ3NS4zMjhMOTMzLjMzOCA0ODcuODgxWiIgZmlsbD0idXJsKCNwYWludDVfbGluZWFyXzJfMikiLz4KPHBhdGggZD0iTTk1Mi43OTYgNTI0LjkxNkM5NTIuNzk2IDUyNC45MTYgOTIzLjgzOCA3MjUuNDMyIDgzNS40MjEgODI3LjQ1MkM3MzcuNTA1IDk0MC40MzIgNTExLjU0MSA5NjcuNDIzIDUxMS41NDEgOTY3LjQyM0w1MTEuNTQxIDUyNC45MTZMOTUyLjc5NiA1MjQuOTE2WiIgZmlsbD0idXJsKCNwYWludDZfcmFkaWFsXzJfMikiLz4KPHBhdGggZD0iTTkzMy4zMzkgNTM3LjQ2N0w1MTEuNTQzIDUzNy40NjdMNTExLjU0MyA1MjQuOTE0TDkzMy4zMzkgNTI0LjkxNEw5MzMuMzM5IDUzNy40NjdaIiBmaWxsPSJ1cmwoI3BhaW50N19saW5lYXJfMl8yKSIvPgo8cGF0aCBkPSJNNTExLjU0MiA5NDYuNzFMNTExLjU0MiA1MjQuOTE0TDUyNC4wOTYgNTI0LjkxNEw1MjQuMDk1IDk0Ni43MUw1MTEuNTQyIDk0Ni43MVoiIGZpbGw9InVybCgjcGFpbnQ4X2xpbmVhcl8yXzIpIi8+CjxwYXRoIGQ9Ik00NzQuNTA2IDk2Ni4xNjlDNDc0LjUwNiA5NjYuMTY5IDI3My45OTEgOTM3LjIxMSAxNzEuOTcxIDg0OC43OTRDNTguOTkxMiA3NTAuODc4IDMyLjAwMDEgNTI0LjkxNCAzMi4wMDAxIDUyNC45MTRMNDc0LjUwNyA1MjQuOTE0TDQ3NC41MDYgOTY2LjE2OVoiIGZpbGw9InVybCgjcGFpbnQ5X3JhZGlhbF8yXzIpIi8+CjxwYXRoIGQ9Ik00NjEuOTU2IDk0Ni43MUw0NjEuOTU2IDUyNC45MTVMNDc0LjUwOSA1MjQuOTE1TDQ3NC41MDkgOTQ2LjcxTDQ2MS45NTYgOTQ2LjcxWiIgZmlsbD0idXJsKCNwYWludDEwX2xpbmVhcl8yXzIpIi8+CjxwYXRoIGQ9Ik01Mi43MTMzIDUyNC45MTVMNDc0LjUwOSA1MjQuOTE1TDQ3NC41MDkgNTM3LjQ2OEw1Mi43MTMzIDUzNy40NjhMNTIuNzEzMyA1MjQuOTE1WiIgZmlsbD0idXJsKCNwYWludDExX2xpbmVhcl8yXzIpIi8+CjxkZWZzPgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50MF9yYWRpYWxfMl8yIiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDQ3NS4xMzcgNDg4LjUwOCkgcm90YXRlKC0xMzUuMzg0KSBzY2FsZSg3MjguMzQzIDcyOC4zNDMpIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VCMDAwMCIvPgo8c3RvcCBvZmZzZXQ9IjAuNTc4MTI1IiBzdG9wLWNvbG9yPSIjRUIwMDAwIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDFfbGluZWFyXzJfMiIgeDE9IjM0Ny4wOTIiIHkxPSI0NzUuOTU2IiB4Mj0iNDUuMjQ2NSIgeTI9IjQ3OS43OTQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VCMDAwMCIvPgo8c3RvcCBvZmZzZXQ9IjAuOTA0OTQ3IiBzdG9wLWNvbG9yPSIjRkYwMDAwIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDJfbGluZWFyXzJfMiIgeDE9IjQ3NS4xMzciIHkxPSIzNjAuNDY0IiB4Mj0iNDcxLjI5OSIgeTI9IjU4LjYxOCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRUIwMDAwIi8+CjxzdG9wIG9mZnNldD0iMC45MDQ5NDciIHN0b3AtY29sb3I9IiNGRjAwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50M19yYWRpYWxfMl8yIiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDUxMS41NDIgNDg3Ljg4MSkgcm90YXRlKC00NS4zODQxKSBzY2FsZSg3MjguMzQzIDcyOC4zNDMpIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VCMDAwMCIvPgo8c3RvcCBvZmZzZXQ9IjAuNTc4MTI1IiBzdG9wLWNvbG9yPSIjRUIwMDAwIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDRfbGluZWFyXzJfMiIgeDE9IjUyNC4wOTQiIHkxPSIzNTkuODM2IiB4Mj0iNTIwLjI1NiIgeTI9IjU3Ljk5MDEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VCMDAwMCIvPgo8c3RvcCBvZmZzZXQ9IjAuOTA0OTQ3IiBzdG9wLWNvbG9yPSIjRkYwMDAwIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDVfbGluZWFyXzJfMiIgeDE9IjYzOS41ODciIHkxPSI0ODcuODgxIiB4Mj0iOTQxLjQzMyIgeTI9IjQ4NC4wNDIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VCMDAwMCIvPgo8c3RvcCBvZmZzZXQ9IjAuOTA0OTQ3IiBzdG9wLWNvbG9yPSIjRkYwMDAwIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJwYWludDZfcmFkaWFsXzJfMiIgY3g9IjAiIGN5PSIwIiByPSIxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSg1MTEuNTQyIDUyNC45MTUpIHJvdGF0ZSg0NC42MTU5KSBzY2FsZSg3MjguMzQzIDcyOC4zNDMpIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VCMDAwMCIvPgo8c3RvcCBvZmZzZXQ9IjAuNTc4MTI1IiBzdG9wLWNvbG9yPSIjRUIwMDAwIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDdfbGluZWFyXzJfMiIgeDE9IjYzOS41ODgiIHkxPSI1MzcuNDY3IiB4Mj0iOTQxLjQzNCIgeTI9IjUzMy42MjkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VCMDAwMCIvPgo8c3RvcCBvZmZzZXQ9IjAuOTA0OTQ3IiBzdG9wLWNvbG9yPSIjRkYwMDAwIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDhfbGluZWFyXzJfMiIgeDE9IjUxMS41NDIiIHkxPSI2NTIuOTU5IiB4Mj0iNTE1LjM4MSIgeTI9Ijk1NC44MDUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VCMDAwMCIvPgo8c3RvcCBvZmZzZXQ9IjAuOTA0OTQ3IiBzdG9wLWNvbG9yPSIjRkYwMDAwIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJwYWludDlfcmFkaWFsXzJfMiIgY3g9IjAiIGN5PSIwIiByPSIxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSg0NzQuNTA4IDUyNC45MTUpIHJvdGF0ZSgxMzQuNjE2KSBzY2FsZSg3MjguMzQzIDcyOC4zNDMpIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VCMDAwMCIvPgo8c3RvcCBvZmZzZXQ9IjAuNTc4MTI1IiBzdG9wLWNvbG9yPSIjRUIwMDAwIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDEwX2xpbmVhcl8yXzIiIHgxPSI0NjEuOTU2IiB5MT0iNjUyLjk2IiB4Mj0iNDY1Ljc5NCIgeTI9Ijk1NC44MDYiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VCMDAwMCIvPgo8c3RvcCBvZmZzZXQ9IjAuOTA0OTQ3IiBzdG9wLWNvbG9yPSIjRkYwMDAwIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDExX2xpbmVhcl8yXzIiIHgxPSIzNDYuNDY0IiB5MT0iNTI0LjkxNSIgeDI9IjQ0LjYxOCIgeTI9IjUyOC43NTMiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0VCMDAwMCIvPgo8c3RvcCBvZmZzZXQ9IjAuOTA0OTQ3IiBzdG9wLWNvbG9yPSIjRkYwMDAwIiBzdG9wLW9wYWNpdHk9IjAiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4K">
+<div class="meta"><div id="badge"></div><div id="stamp"></div></div></div>
+<div class="row title"><div><h1>Microsoft 365 Copilot</h1><p>Check who has a licence and how often they use Copilot.</p></div>
+<nav aria-label="Reporting period"><button data-days="7">7 days</button><button data-days="28">28 days</button><button data-days="90">90 days</button><button data-days="180">180 days</button></nav></div>
+</div></header>
+<main>
+<div class="views" role="group" aria-label="Dashboard view"><button id="usageTab" class="on" aria-pressed="true">Copilot usage</button><button id="agentsTab" aria-pressed="false">Agents</button></div>
+<div id="agentsView" hidden>
+<div class="row filters"><label>Snapshot (UTC) <select id="agentDate"></select></label><small id="agentStamp"></small></div>
+<div id="access" role="status"></div>
+<div id="agentCards" class="grid"></div>
+<section><div class="row"><h2>Agent inventory</h2><input type="search" id="agentSearch" placeholder="Search agents or environments" aria-label="Search agents or environments"></div>
+<p>Dataverse bot records across accessible environments. A publication date indicates a past publication. Record status does not measure user activity.</p>
+<div id="inventory"></div></section>
+<section><div class="row"><h2>Copilot Credits</h2><select id="creditGroup" aria-label="Group credits by"><option value="resource">By agent or resource</option><option value="environment">By environment</option><option value="feature">By feature</option><option value="date">By day</option></select></div>
+<p id="creditRange"></p><div id="creditChart"></div><div id="creditTable"></div></section>
+<section><h2>Environment access</h2><p>Only environments visible to your Power Platform account are listed. Missing access can limit the inventory.</p><div id="environmentTable"></div></section>
+</div>
+<div id="usageView">
+<div class="row filters"><label>Report ending <select id="asof"></select></label><small id="coverage"></small></div>
+<div role="alert" id="notice"></div><div class="grid" id="cards"></div>
+<div class="grid panels">
+<section><div class="row"><h2>Daily usage</h2><select id="app" aria-label="Application"></select></div>
+<p id="range"></p><div id="chart"></div>
+<div class="row"><small>Red line · active users &nbsp; / &nbsp; Dashed line · enabled users</small><small id="avg"></small></div></section>
+<section><h2>Prompt breakdown</h2><p>All apps, including Copilot Chat</p><div id="split"></div><p id="comparison"></p></section>
+</div>
+<section><div class="row"><h2>Activity calendar</h2><small id="legend"></small></div><div id="heat"></div><p id="hint" aria-live="polite"></p></section>
+<section><h2>Usage by application</h2><p>Choose an app to explore its daily trend. A user can appear in multiple apps.</p><div id="apps"></div></section>
+<section><div class="row"><h2>Licence holders and usage</h2><input type="search" id="search" placeholder="Search name or account" aria-label="Search people"></div>
+<p id="peopleInfo"></p><div id="people"></div><p>Review flags identify assigned users with zero or one active day in this period. Reports may include former holders. Last activity can predate the period.</p></section>
+<section><div class="row"><h2>Individual history</h2><select id="person" aria-label="User profile"></select></div><p id="profile"></p><div id="daily"></div></section>
+<section><div class="row"><h2>Estimated costs</h2><label>AUD per seat per month <input id="price" type="number" min="0" step="0.01" placeholder="Enter price"></label></div>
+<p>Based on enabled seats at refresh × monthly rate × days × 12 / 365. Use the effective price after any benefits or discounts. Create or edit MonthlySeatCost.txt and refresh to save a default. Changes here are temporary.</p><div id="cost"></div></section>
+<section><h2>Licence inventory</h2><p>Subscriptions with the Microsoft 365 Copilot Apps service plan at refresh</p><div id="licences"></div></section>
+<section><div class="row"><h2>Unlicensed Chat and agents</h2><select id="import" aria-label="Imported file"></select></div>
+<p>Save comma-separated Microsoft 365 exports as Chat.csv or Agents.csv beside this dashboard and run option 2. Dated names such as Chat-2026-12.csv also work. Each export retains its own date range, independent of the filters above.</p>
+<div id="csv"></div></section>
+</div>
+<footer><a href="https://admin.microsoft.com/#/reportsUsage" target="_blank" rel="noopener noreferrer">Microsoft 365 usage reports</a><a href="https://admin.microsoft.com/#/licenses" target="_blank" rel="noopener noreferrer">Microsoft 365 licences</a><div>Run Open Dashboard.cmd to refresh. Microsoft usage reports can lag behind licence assignments and may conceal names. Treat tenant snapshots as confidential.</div></footer>
+</main><script>
+const snapshot=/*DATA*/null
+const $=id=>document.getElementById(id)
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const iso=v=>String(v||'').slice(0,10)
+const shift=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10)
+const pretty=(d,year=false)=>d?new Date(d).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:year?'numeric':undefined,timeZone:'UTC'}):'—'
+function example(){
+ const end='2026-09-30',trend={},daily={},users=[1,2,3].map(i=>({displayName:'Sample user '+i,userPrincipalName:'user'+i+'@example.invalid'}))
+ const sample={end,tenant:'Preview',holders:users,licences:[{name:'Sample Copilot',assigned:3,seats:4,status:'Enabled'}],errors:{},summary:{}}
+ for(let i=0;i<360;i++){
+  const date=shift(end,i-359)
+  daily[date]=users.map((u,j)=>{
+   const active=j<2&&(i+j*3)%(3+j)===0, work=active?1+i%5:0, web=active?i%2:0
+   return {...u,active,work,web,prompts:work+web,apps:active?['Copilot Chat',j?'Excel':'Word']:[]}
+  })
+  const active=daily[date].filter(u=>u.active).length, apps={}
+  for(const key of ['Any App','Copilot Chat','Word','Excel']) apps[key]={active:key==='Any App'?active:daily[date].filter(u=>u.apps.includes(key)).length,enabled:3}
+  trend[date]={date,apps,active,enabled:3,prompts:sum(daily[date],'prompts')}
+ }
+ for(const p of [7,28,90,180]){
+  sample['users'+p]=users.map((u,j)=>{
+   const rows=Object.values(daily).slice(-p).map(r=>r[j]),last={}
+   for(const d of Object.keys(daily))for(const app of daily[d][j].apps)last[app]=d
+   return {...u,last,lastActivityDate:last['Copilot Chat'],activeDays:rows.filter(r=>r.active).length,prompts:sum(rows,'prompts'),work:sum(rows,'work'),web:sum(rows,'web')}
+  })
+  sample.summary[p]={enabled:3,active:2,prompts:sum(sample['users'+p],'prompts')}
+ }
+ return {trend,daily,snapshots:{[end]:sample},price:'',imports:{}}
+}
+function sum(rows,k){return rows.length&&rows.every(r=>r[k]!=null&&r[k]!=='')?rows.reduce((n,r)=>n+Number(r[k]),0):null}
+const archive=snapshot||example(),account=u=>(u.userPrincipalName||'').toLowerCase().trim()
+const options=(id,list)=>{const el=$(id),old=el.value;el.replaceChildren(...list.map(([k,v])=>new Option(v,k)));if(list.some(([k])=>k===old))el.value=old}
+const dates=Object.keys(archive.snapshots).sort().reverse()
+options('asof',dates.map(d=>[d,pretty(d,true)]))
+$('price').value=archive.price
+const imports=Object.values(archive.imports).sort((a,b)=>b.imported.localeCompare(a.imported))
+options('import',imports.map((f,i)=>[String(i),f.file+' · '+new Date(f.imported).toLocaleString('en-AU')]))
+$('import').hidden=!imports.length
+let period=28,errors={}
+const empty=t=>'<div class="empty">'+esc(t)+'</div>'
+const table=(headers,rows)=>'<div class="scroll" tabindex="0"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const card=(title,value,hint)=>'<article>'+title+'<strong>'+(value??'—')+'</strong><small>'+esc(hint)+'</small></article>'
+function draw(days){
+ const chart=$('chart')
+ if(!days.length){chart.replaceWith(chart.cloneNode(false));const blank=$('chart');blank.removeAttribute('tabindex');blank.removeAttribute('role');blank.innerHTML=empty(errors.trend||'No daily figures returned');return}
+ const w=Math.max(240,chart.clientWidth),h=245,peak=Math.max(1,...days.map(d=>Math.max(d.active,d.enabled))),steps=Math.min(4,peak),max=Math.ceil(peak/steps)*steps
+ const x=i=>34+(w-62)*i/Math.max(1,days.length-1),y=n=>h-222*n/max
+ const points=days.map((d,i)=>x(i)+','+y(d.active)).join(' ')
+ const enabled=days.map((d,i)=>x(i)+','+y(d.enabled)).join(' ')
+ let grid=''
+ for(let i=0;i<=steps;i++){const n=i*max/steps;grid+='<path stroke="#d9d9d9" d="M34 '+y(n)+'H'+(w-25)+'"/><text x="2" y="'+(y(n)+4)+'">'+n+'</text>'}
+ const ticks=Math.min(days.length,w<340?3:w<500?4:7)
+ for(let i=0;i<ticks;i++){let j=Math.round(i*(days.length-1)/Math.max(1,ticks-1));grid+='<text text-anchor="middle" x="'+x(j)+'" y="273">'+pretty(days[j].date)+'</text>'}
+ chart.innerHTML='<svg role="img" aria-label="Active users by day" viewBox="0 0 '+w+' 285" fill="#202020" font-size="14">'+grid+'<polygon points="34,245 '+points+' '+x(days.length-1)+',245" fill="#f5f5f5"/><polyline points="'+points+'" stroke="#eb0000" stroke-width="3" fill="none" stroke-linejoin="round"/><polyline points="'+enabled+'" stroke="#404040" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/><circle id="dot" r="5" fill="#eb0000" cx="'+x(days.length-1)+'" cy="'+y(days.at(-1).active)+'"/></svg><div hidden id="tip"></div>'
+ let selected=days.length-1
+ chart.tabIndex=0
+ chart.setAttribute('role','slider')
+ chart.setAttribute('aria-label','Daily active users. Use arrow keys to explore dates.')
+ chart.setAttribute('aria-valuemin','0')
+ chart.setAttribute('aria-valuemax',days.length-1)
+ function show(i){
+ selected=i
+ chart.setAttribute('aria-valuenow',i)
+ chart.setAttribute('aria-valuetext',desc(days[i]))
+ const d=days[i],tip=$('tip');tip.hidden=false;tip.textContent=desc(d);tip.style.left=Math.max(0,Math.min(chart.clientWidth-tip.offsetWidth,x(i)*chart.clientWidth/w-60))+'px'
+ $('dot').setAttribute('cx',x(i));$('dot').setAttribute('cy',y(d.active))}
+ chart.onpointermove=e=>show(Math.max(0,Math.min(days.length-1,Math.round(((e.clientX-chart.getBoundingClientRect().left)*w/chart.clientWidth-34)/(w-62)*(days.length-1)))))
+ chart.onkeydown=e=>{
+ const next={ArrowLeft:selected-1,ArrowDown:selected-1,ArrowRight:selected+1,ArrowUp:selected+1,Home:0,End:days.length-1}[e.key]
+ if(next!==undefined){e.preventDefault();show(Math.max(0,Math.min(days.length-1,next)))}
+ }
+ chart.onfocus=()=>show(selected)
+ chart.onblur=()=>{$('tip').hidden=true}
+ chart.onpointerleave=()=>{if(document.activeElement!==chart)$('tip').hidden=true}
+ show(selected)
+ $('tip').hidden=true
+}
+$('import').onchange=()=>{
+ const file=imports[+$('import').value]
+ if(!file){$('csv').innerHTML=empty('No exports imported yet');return}
+ const keys=Object.keys(file.rows[0])
+ $('csv').innerHTML='<p>'+file.rows.length+' rows · '+esc(file.kind)+' export</p>'+table(keys.map(esc),file.rows.map(row=>keys.map(k=>esc(row[k]))))
+}
+$('import').onchange()
+const bar=(n,max)=>'<div class="bar"><div style="width:'+100*n/Math.max(1,max)+'%"></div></div>'
+const desc=d=>pretty(d.date,true)+' · '+d.active+' active · '+(d.enabled??'—')+' enabled'+(d.prompts==null?'':' · '+d.prompts+' prompts')
+function render(){
+ const end=$('asof').value, data=archive.snapshots[end],lic=data.licences||[],users=data['users'+period]||[],summary=data.summary[period]||{}
+ errors=data.errors
+ const start=shift(end,1-period),inRange=d=>!!d&&d>=start&&d<=end
+ const days=Array.from({length:period},(_,i)=>archive.trend[shift(start,i)]),complete=days.every(Boolean)
+ const previous=Array.from({length:period},(_,i)=>archive.trend[shift(start,i-period)])
+ const priorSum=previous.every(Boolean)?sum(previous,'prompts'):null
+ const longer=data.summary[period*2]?.prompts
+ const before=priorSum??(longer!=null&&summary.prompts!=null&&longer>=summary.prompts?longer-summary.prompts:null)
+ const prompts=summary.prompts??(complete?sum(days,'prompts'):null)
+ const active=summary.active,assigned=sum(lic,'assigned'),seats=sum(lic,'seats')
+ const holders=new Map((data.holders||[]).map(u=>[account(u),u]))
+ const matched=holders.size>0&&[...holders.keys()].every(k=>users.filter(u=>account(u)===k).length===1)
+ const current=users.filter(u=>holders.has(account(u))),used=current.filter(u=>inRange(u.lastActivityDate)).length
+ const apps=Object.keys(archive.trend[end].apps).filter(k=>k!=='Any App').sort()
+ options('app',[['Any App','All applications'],...apps.map(k=>[k,k])])
+ const app=$('app').value
+ document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',+b.dataset.days===period);b.setAttribute('aria-pressed',+b.dataset.days===period)})
+ $('badge').textContent=snapshot?data.tenant+'  •  Snapshot':'Sample data  •  Preview'
+ $('stamp').textContent=snapshot?'Retrieved '+new Date(data.refreshed).toLocaleString('en-AU'):'Illustrative figures only'
+ $('coverage').textContent=Object.keys(archive.trend).length+' daily totals saved · '+Object.keys(archive.daily).length+' days of individual history'
+ $('notice').textContent=Object.entries(errors).map(([k,v])=>k+' — '+v).join(' • ')
+ $('cards').innerHTML=card('Assigned licences',assigned,seats==null?'Inventory unavailable':seats+' seats · '+(seats-assigned)+' spare')+
+ card('Active users',active,summary.enabled==null?'Summary unavailable':summary.enabled+' enabled during period')+
+ card('Licence adoption',matched?Math.round(used*100/holders.size)+'%':null,matched?used+' of '+holders.size+' assigned users active':'Assignments could not be matched')+
+ card('Total prompts',prompts,active&&prompts!=null?(prompts/active).toFixed(1)+' per active user':'Across all applications')
+ $('range').textContent=pretty(start,true)+' – '+pretty(end,true)+' · '+app
+ const points=days.map(d=>d&&({...d.apps[app],date:d.date,prompts:app==='Any App'?d.prompts:null}))
+ const available=points.every(d=>d?.active!=null&&d.enabled!=null)
+ draw(available?points:[])
+ $('avg').textContent=available?(sum(points,'active')/period).toFixed(1)+' daily active users on average':'Incomplete trend'
+ const work=sum(users,'work'),web=sum(users,'web')
+ const split=[['Copilot Chat · Work',work],['Copilot Chat · Web',web],['Other prompts',[prompts,work,web].every(v=>v!=null)&&prompts>=work+web?prompts-work-web:null]]
+ $('split').innerHTML=split.map(([label,n])=>'<div class="row">'+label+'<b>'+(n??'—')+'</b></div>'+bar(n||0,prompts||0)).join('')
+ $('comparison').textContent=before==null||prompts==null?'A full preceding '+period+' days is not yet available.':before+' prompts in the preceding '+period+' days · '+(prompts>before?'+':'')+(prompts-before)+' prompts'+(before?' ('+Math.round((prompts-before)*100/before)+'%)':'')
+ const all=app==='Any App',metric=all?'prompts':'active',max=Math.max(0,...points.map(d=>d?.[metric]||0))
+ $('legend').textContent=(all?'All prompts':app+' · active users')+'  /  0 – '+max+' · darker means more'
+ const offset=(new Date(start).getUTCDay()+6)%7
+ $('heat').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<span>'+x+'</span>').join('')+'<i></i>'.repeat(offset)+points.map((d,i)=>{
+  const v=d?.[metric],ratio=v/Math.max(1,max)
+  return '<button data-index="'+i+'" aria-label="'+esc(d?desc(d):'Unavailable')+'" style="background:'+(v==null?'white':v===0?'#eee':'rgba(206,0,0,'+(.18+.82*ratio)+')')+';color:'+(ratio>.48?'white':'#222')+'">'+(v??'–')+'</button>'
+ }).join('')
+ const hint=i=>$('hint').textContent=points[i]?desc(points[i]):'Missing daily report'
+ hint(period-1)
+ $('heat').querySelectorAll('button').forEach(b=>b.onpointerenter=b.onfocus=b.onclick=()=>hint(+b.dataset.index))
+ const counts=apps.map(k=>[k,days.filter(d=>d?.apps[k]?.active>0).length,users.filter(u=>inRange(u.last[k])).length]).sort((a,b)=>b[1]-a[1])
+ $('apps').innerHTML=counts.map(([k,n,u],i)=>'<button data-app="'+i+'" class="'+(app===k?'on':'')+'">'+esc(k)+bar(n,period)+'<small>'+n+' active days · '+(users.length?u:'—')+' users</small></button>').join('')
+ $('apps').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('app').value=counts[b.dataset.app][0];render();$('app').scrollIntoView({block:'center'})})
+ const people=[...users]
+ holders.forEach((u,k)=>{if(!current.some(row=>account(row)===k))people.push({...u,missing:true})})
+ const profileUsers=new Map(people.map(u=>[account(u),u]))
+ const saved=Object.keys(archive.daily).filter(inRange).sort().reverse()
+ for(const date of saved)for(const u of archive.daily[date])if(!profileUsers.has(account(u)))profileUsers.set(account(u),u)
+ options('person',[...profileUsers].map(([k,u])=>[k,u.displayName||k]))
+ $('person').onchange=()=>{
+  const key=$('person').value,u=users.find(r=>account(r)===key)
+  const rows=saved.map(d=>[d,archive.daily[d].find(r=>account(r)===key)]).filter(([,r])=>r)
+  $('profile').textContent=(u?(u.prompts??'—')+' prompts ('+(u.work??'—')+' Work, '+(u.web??'—')+' Web) · '+(u.activeDays??'—')+' active days in period · ':'')+rows.length+' of '+period+' days saved for this user. Missing days are excluded.'
+  $('daily').innerHTML=rows.length?table(['Date','Status','Prompts','Work','Web','Applications'],rows.map(([d,r])=>[pretty(d,true),r.active?'Active':'Inactive',r.prompts??'—',r.work??'—',r.web??'—',esc(r.apps.join(', ')||'—')])):empty('No individual history for this selection')
+ }
+ $('person').onchange()
+ $('search').oninput=()=>{
+  const q=$('search').value.toLowerCase(),filtered=people.filter(u=>(u.displayName+' '+account(u)).toLowerCase().includes(q)).sort((a,b)=>Number(holders.has(account(b)))-Number(holders.has(account(a)))||(b.prompts||0)-(a.prompts||0))
+  $('peopleInfo').textContent=filtered.length+' matches · Select a name for daily history'+(users.some(u=>!account(u).includes('@'))?' · Report names concealed':'')
+  $('people').innerHTML=filtered.length?table(['User','Licence','Period status','Last active','Active days','Prompts','Work','Web','Apps used'],filtered.map((u,i)=>{
+   const assigned=holders.has(account(u)),active=inRange(u.lastActivityDate)
+   const review=assigned&&!u.missing&&(!active||u.activeDays===1)
+   return ['<button data-person="'+i+'">'+esc(u.displayName||account(u))+'</button><small>'+esc(u.userPrincipalName)+'</small>',assigned?'Assigned':matched?'Former':'Unverified',u.missing?'No match':(active?'Active':'Inactive')+(review?' · <b style="color:#b00000">Review</b>':''),pretty(u.lastActivityDate,true),u.activeDays??'—',u.prompts??'—',u.work??'—',u.web??'—',esc(apps.filter(k=>inRange(u.last?.[k])).join(', ')||'—')]
+  })):empty('No matching users')
+  $('people').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('person').value=account(filtered[b.dataset.person]);$('person').onchange();$('person').focus();$('person').scrollIntoView({block:'center'})})
+ }
+ $('search').oninput()
+ $('price').oninput=()=>{
+  const price=$('price').valueAsNumber,total=price*seats*period*12/365
+  const money=n=>n==null?'—':n.toLocaleString('en-AU',{style:'currency',currency:'AUD'})
+  $('cost').innerHTML=seats==null?empty('No seat inventory'):Number.isFinite(price)&&price>=0?'<div class="row">'+[['Period cost',total],['Per prompt',prompts?total/prompts:null],['Per active user',active?total/active:null]].map(([k,n])=>'<div>'+k+'<b>'+money(n)+'</b></div>').join('')+'</div>':empty('Enter a monthly price to estimate costs')
+ }
+ $('price').oninput()
+ $('licences').innerHTML=lic.length?table(['Subscription','Status','Enabled seats','Assigned'],lic.map(l=>[l.name,l.status,l.seats,l.assigned].map(esc))):empty('No qualifying subscriptions found')
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{period=+b.dataset.days;render()})
+$('app').onchange=$('asof').onchange=render
+let width=window.innerWidth
+window.onresize=()=>{if(width!==window.innerWidth){width=window.innerWidth;if($('agentsView').hidden)render()}}
+function demoAgents(){
+ const names=['Service desk','Project guide','Sales assistant','Policy search','Onboarding']
+ const bots=names.map((name,i)=>({name,botid:'demo-'+i,ismanaged:i===0,statecode:0,createdon:'2026-06-06',modifiedon:'2026-09-19',publishedon:i<4?'2026-09-10':null}))
+ const environments=['Main','Test'].map((name,i)=>({name,type:i?'Sandbox':'Default',bots:i?bots.slice(3):bots.slice(0,3),status:'Available'}))
+ const credits=Array.from({length:52},(_,i)=>({name:names[i%4],id:'demo-'+i%4,environment:i%4===3?'Test':'Main',feature:i%2?'Action':'Answer',date:shift('2026-09-02',i%28),billed:i%8,nonBilled:i%11}))
+ return {'2026-09-30':{checked:'2026-09-30T08:00:00Z',environments,credits,inventoryStatus:'Available',creditStatus:'Available',from:'2026-09-02',to:'2026-09-29'}}
+}
+const records=snapshot?archive.agents||{}:demoAgents()
+const agentDates=Object.keys(records).sort().reverse()
+options('agentDate',agentDates.map(d=>[d,pretty(d,true)]))
+const formatCredits=n=>n.toLocaleString('en-AU',{maximumFractionDigits:6})
+function groupCredits(rows,key){
+ const groups=new Map()
+ for(const r of rows){
+  const env=r.environment||r.environmentId||'Unknown environment'
+  const name=r.name||r.id||'Unnamed resource'
+  const label=key==='resource'?name:key==='environment'?env:r[key]||'Unreported'
+  const id=JSON.stringify(key==='resource'?[r.environmentId||env,r.id||name]:key==='environment'?[r.environmentId||env]:[label])
+  if(!groups.has(id))groups.set(id,{label,env,billed:0,nonBilled:0})
+  const g=groups.get(id)
+  g.billed+=r.billed
+  g.nonBilled+=r.nonBilled
+ }
+ return [...groups.values()].map(g=>({...g,total:g.billed+g.nonBilled})).sort((a,b)=>key==='date'?b.label.localeCompare(a.label):b.total-a.total)
+}
+function showAgents(){
+ const r=records[$('agentDate').value]||{inventoryStatus:'Refresh to check access',creditStatus:'Refresh to check access'}
+ const envs=r.environments||[],readable=envs.filter(e=>e.status==='Available')
+ const bots=readable.flatMap(e=>e.bots.map(b=>({...b,env:e.name||e.type})))
+ const rows=r.credits||[],hasRows=rows.length>0
+ $('agentDate').disabled=!agentDates.length
+ $('agentStamp').textContent=r.checked?'Checked '+new Date(r.checked).toLocaleString('en-AU'):'No saved agent report'
+ $('access').innerHTML=[['Dataverse inventory',r.inventoryStatus,r.environmentsCached],['Credit report',r.creditStatus,r.creditsCached]].map(([label,status,cached])=>'<div><b>'+label+'</b> · '+esc(status)+(cached?' Showing the earlier snapshot from this date.':'')+'</div>').join('')
+ const published=bots.filter(b=>b.publishedon).length
+ $('agentCards').innerHTML=card('Agent records',readable.length?bots.length:null,readable.length+' of '+envs.length+' environments readable')+
+ card('Published at least once',readable.length?published:null,readable.length?bots.filter(b=>b.ismanaged).length+' managed records':'No inventory access')+
+ card('Billed credits',hasRows?formatCredits(sum(rows,'billed')):null,'28 complete UTC days')+
+ card('Non-billed credits',hasRows?formatCredits(sum(rows,'nonBilled')):null,hasRows?groupCredits(rows,'resource').length+' resources reported':r.credits?'No records returned':'Report unavailable')
+ $('environmentTable').innerHTML=envs.length?table(['Environment','Type','Access','Records','Published'],envs.map(e=>[esc(e.name),esc(e.type),esc(e.status),e.status==='Available'?e.bots.length:'—',e.status==='Available'?e.bots.filter(b=>b.publishedon).length:'—'])):empty(r.inventoryStatus)
+ $('agentSearch').oninput=()=>{
+  const q=$('agentSearch').value.toLowerCase().trim()
+  const list=bots.filter(b=>[b.name,b.env,b.botid].join(' ').toLowerCase().includes(q)).sort((a,b)=>iso(b.modifiedon).localeCompare(iso(a.modifiedon)))
+  $('inventory').innerHTML=list.length?table(['Agent','Environment','Record','Management','Last published','Created','Modified'],list.map(b=>[esc(b.name||'Unnamed agent')+'<small>'+esc(b.botid)+'</small>',esc(b.env),b.statecode===0?'Active':b.statecode===1?'Inactive':'—',b.ismanaged?'Managed':'Unmanaged',pretty(b.publishedon,true),pretty(b.createdon,true),pretty(b.modifiedon,true)])):empty(!readable.length?'No readable environments':q?'No matches':'No agent records returned')
+ }
+ $('agentSearch').oninput()
+ $('creditRange').textContent=r.from?pretty(r.from,true)+' – '+pretty(r.to,true)+' · Microsoft Power Platform · Credits measure consumption, not user counts.':'No report period available'
+ $('creditGroup').disabled=!hasRows
+ $('creditGroup').onchange=()=>{
+  const key=$('creditGroup').value
+  const detail=key==='resource'
+  const labels={resource:'Agent or resource',environment:'Environment',feature:'Feature',date:'Date (UTC)'}
+  $('creditTable').innerHTML=hasRows?table([labels[key],...(detail?['Environment']:[]),'Billed','Non-billed','Total'],groupCredits(rows,key).map(g=>[esc(g.label),...(detail?[esc(g.env)]:[]),formatCredits(g.billed),formatCredits(g.nonBilled),formatCredits(g.total)])):empty(r.credits?'No consumption records returned for these dates. Agents may still have been used.':r.creditStatus)
+ }
+ $('creditGroup').onchange()
+ const days=groupCredits(rows,'date').filter(g=>/^\d{4}-\d{2}-\d{2}$/.test(g.label))
+ $('creditChart').innerHTML=''
+ if(days.length){
+  const max=Math.max(1,...days.map(g=>g.total))
+  const series=Array.from({length:28},(_,i)=>shift(r.from,i))
+  $('creditChart').innerHTML='<div class="bars">'+series.map((day,i)=>{
+   const g=days.find(v=>v.label===day)
+   const title=pretty(day)+' · '+(g?formatCredits(g.billed)+' billed, '+formatCredits(g.nonBilled)+' non-billed':'No records')
+   const split=g?.total?g.billed*100/g.total:0
+   const style=g?.total?'height:'+g.total*100/max+'%;background:linear-gradient(to top,#d00 '+split+'%,#383838 '+split+'%)':''
+   return '<button title="'+title+'" aria-label="'+title+'" style="'+style+'"></button>'
+  }).join('')+'</div><small id="creditHint">Daily credits · Red shows billed credits and charcoal shows non-billed credits. Grey marks the baseline.</small>'
+  $('creditChart').querySelectorAll('button').forEach(b=>b.onfocus=b.onpointerenter=b.onclick=()=>$('creditHint').textContent=b.title)
+ }
+}
+$('agentDate').onchange=showAgents
+function changeView(agents){
+ $('agentsView').hidden=!agents
+ $('usageView').hidden=agents
+ document.querySelector('nav').hidden=agents
+ document.querySelector('.title p').textContent=agents?'Explore Power Platform agent inventory and Copilot Credit consumption.':'Check who has a licence and how often they use Copilot.'
+ for(const id of ['usageTab','agentsTab']){
+  const on=(id==='agentsTab')===agents
+  $(id).classList.toggle('on',on)
+  $(id).setAttribute('aria-pressed',on)
+ }
+ if(agents){
+  $('stamp').textContent=snapshot?'Power Platform · UTC snapshots':'Illustrative figures only'
+  showAgents()
+ }else render()
+}
+$('usageTab').onclick=()=>changeView(false)
+$('agentsTab').onclick=()=>changeView(true)
+
+render()
+</script></body></html>

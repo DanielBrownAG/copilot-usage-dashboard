@@ -1,0 +1,9 @@
+# Publish only these reviewed files. Reports and imports stay local.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/Open Dashboard.cmd
+!/Refresh.ps1
+!/Dashboard-Template.html
+!/Agents.ps1
