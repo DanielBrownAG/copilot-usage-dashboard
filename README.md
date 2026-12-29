@@ -1,48 +1,127 @@
-# Microsoft 365 Copilot usage dashboard by Archon Gnosis
+<p align="center">
+  <img src="docs/copilot.svg" alt="Microsoft Copilot" width="48" height="48">
+</p>
 
-A Windows PowerShell launcher builds a local HTML dashboard from Microsoft Graph reports. Explore adoption, prompts, Work and Web chat, application trends, licence assignments and individual activity over 7, 28, 90 or 180 days.
+<h1 align="center">Microsoft 365 Copilot Usage Dashboard</h1>
 
-## Try it
+<p align="center">
+  Review licence adoption, prompt activity and agent consumption in a local dashboard for Windows.<br>
+  An independent project by <strong>Archon Gnosis</strong>
+</p>
 
-1. Download the source ZIP and extract it into a private, writable folder on Windows.
-2. Run **Open Dashboard.cmd**. Choose **4** for a preview with fictional accounts. You can also open `Dashboard-Template.html` directly.
-3. Choose **1** for a live report. Select a work or school account in the browser and review Microsoft's permission prompt. The dashboard opens after the refresh.
+<p align="center">
+  <a href="https://github.com/DanielBrownAG/copilot-usage-dashboard/archive/refs/heads/main.zip"><strong>Download ZIP</strong></a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#agents">Agents</a> ·
+  <a href="#permissions">Permissions</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
-Review the scripts before running them. The first refresh checks for PowerShell 7.2 or later and installs it if missing using WinGet or an official PowerShell MSIX bundle. It also installs Microsoft.Graph.Authentication from PowerShell Gallery for the current user if needed. Internet access is required. If organisational policies block installation or scripts, contact your administrator.
+![Sample Copilot usage dashboard showing assigned licences, active users, adoption, daily usage and a breakdown of prompts](docs/usage.png)
 
-## Refresh options
+The dashboard turns Microsoft Graph reports into a self-contained HTML file. Use it to see which licence holders are active, how usage changes over time and where Copilot Credits are consumed. You can reopen saved reports offline. No web server, Power BI workspace or Purview integration is required.
 
-| Option | Behaviour |
+## Quick start
+
+**Try the demo first.** [Download and extract the ZIP](https://github.com/DanielBrownAG/copilot-usage-dashboard/archive/refs/heads/main.zip), then open `Dashboard-Template.html` in your browser. The demo and all screenshots use fictional data. You can explore both tabs without signing in or installing anything.
+
+> [!IMPORTANT]
+> Keep live reports in a private, writable folder. Anyone who can read `Dashboard.html` or `History.json` can see saved names, email addresses, licence assignments, usage and agent data without signing in. Use a separate clean copy for each tenant.
+
+### Run your first live report
+
+1. On Windows, review the scripts and double-click **Open Dashboard.cmd** in the extracted folder.
+2. Choose **1**. The launcher checks for PowerShell 7.2 or later and the `Microsoft.Graph.Authentication` module. It installs missing prerequisites when local policy permits.
+3. Choose your Microsoft 365 work or school account in the browser. Review the requested permissions and complete sign-in.
+4. The dashboard opens when the refresh finishes. Select **7**, **28**, **90** or **180 days** to change the usage period. Select a licence holder to see their saved daily history.
+
+Internet access is required for setup and refreshes. PowerShell installation uses WinGet or a Microsoft PowerShell release package. The Graph module installs from PowerShell Gallery for the current user. [Agent reporting](#agents) has separate, optional requirements.
+
+| Launcher option | When to use it |
 | --- | --- |
-| 1 | Refresh licences, usage and agent inventory, and fill gaps in recent daily history. |
-| 2 | Refresh the credit report, recheck the latest seven report days and import matching local CSV files. |
-| 3 | Open the saved HTML without signing in. |
-| 4 | Open the sample preview without signing in. |
+| **1 · Refresh** | Update licences, usage and accessible agent inventory. Fill gaps in recent daily history and reuse a successful credit report from the same UTC day. |
+| **2 · Recheck and import** | Recheck the last seven individual report days, request fresh credit data and import matching CSV exports. |
+| **3 · Open saved dashboard** | Review the latest local snapshot without a new sign-in. |
+| **4 · Preview** | Explore the dashboard with sample users, agents and credits. |
 
-Refresh at least weekly to minimise gaps. The [daily user report](https://learn.microsoft.com/microsoft-365/copilot/extensibility/api/admin-settings/reports/copilotreportroot-getmicrosoft365copilotusageuserdetailbydate) uses a beta API with a short lookback window. Aggregated activity can extend further back. Reports can lag, and some organisations conceal names.
+## Reading the usage dashboard
 
-For optional Chat and Agents imports, place UTF-8 comma-separated exports named `Chat.csv` or `Agents.csv` beside the launcher. Dated filenames such as `Chat-2026-01.csv` also work. Only import files from the same tenant. The script cannot verify CSV ownership. Removing the original CSV does not erase imported rows from history.
+| Question | Where to look |
+| --- | --- |
+| Are assigned licences being used? | **Licence adoption** matches current holders to reported activity. The user table flags assigned users with zero or one active day for review. |
+| Is usage growing? | **Prompt breakdown** compares totals with the preceding period when enough history is available. It separates Work chat, Web chat and other prompts. |
+| Which apps are people using? | **Daily usage** and **Activity calendar** let you explore active and enabled users by application. Users can appear in several apps. |
+| How often does someone use Copilot? | **Individual history** shows saved daily prompt counts and applications. Missing dates are excluded. |
+| What does usage cost? | **Estimated costs** shows the estimated period cost, cost per prompt and cost per active user based on your seat price. |
 
-For cost estimates, create `MonthlySeatCost.txt` containing a monthly AUD price per enabled seat, for example `25.00`. Leave it absent for no default.
+**Refresh at least weekly** to minimise gaps in individual history. The dashboard can retrieve up to 180 days of aggregate trends, but Microsoft's [daily user report](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/admin-settings/reports/copilotreportroot-getmicrosoft365copilotusageuserdetailbydate) is a beta API with a short lookback window. The report date can lag behind the refresh date. Former licence holders can appear in recent usage reports.
+
+<details>
+<summary><strong>Set a default licence cost or import admin centre exports</strong></summary>
+
+### Licence cost
+
+Create `MonthlySeatCost.txt` beside the launcher. Enter the effective monthly price of one enabled seat in AUD, such as `25.00`, without a currency symbol. Refresh to apply it. A price entered directly in the dashboard lasts only for the current browser session.
+
+The estimate uses enabled seats at refresh × monthly price × days × 12 / 365. It excludes agent credit charges.
+
+### CSV imports
+
+Save UTF-8, comma-separated exports from the [Microsoft 365 admin centre](https://admin.microsoft.com/#/reportsUsage) beside the launcher as `Chat.csv` or `Agents.csv`. Dated names such as `Agents-2026-01.csv` also work. Choose **2**, then open **Unlicensed Chat and agents** on the **Copilot usage** tab.
+
+Each export retains its own reporting period. Import files only from the current tenant. The script cannot verify CSV ownership. Deleting the original CSV leaves previously imported rows in saved history.
+
+</details>
 
 ## Agents
 
-Open **Agents** after a refresh to see Dataverse inventory and the last 28 complete UTC days of Copilot Credit consumption. Option 4 includes simulated agents and credits.
+The **Agents** tab checks inventory and credit reporting separately. If a data source is unavailable, the access summary explains the limitation. Regular Copilot usage reporting can still run.
 
-Agent reporting uses a separate [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli-windows) session. Sign in once with `az login --allow-no-subscriptions` using the same work account and tenant as the dashboard. The script checks the active CLI account before requesting data. If Azure CLI is absent or access is denied, the dashboard reports the limitation and keeps the regular Copilot reports available.
+Install the [Azure CLI for Windows](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-windows), then run the following command in PowerShell.
 
-- **Inventory** checks visible Power Platform environments and queries the [Dataverse agent table](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/bot) where permitted. The table lists record IDs, management status and publication dates. An active record or past publication does not establish usage.
-- **Consumption** uses the [Power Platform credit reporting preview](https://learn.microsoft.com/power-platform/admin/programmability-tutorial-download-copilot-credit-usage-reports). It requires delegated administrator access. Use the grouping menu to compare agents or resources, environments, features and days. Empty results do not rule out agent use.
-- **History** stores one snapshot per UTC refresh date in the same private `History.json`. Each snapshot has its own rolling credit window. Avoid adding overlapping windows together. Option 1 reuses a successful credit report from the same UTC day. Option 2 requests a fresh one. Microsoft can take several minutes to generate a report and may throttle repeated requests.
+```powershell
+az login --allow-no-subscriptions
+```
 
-Coverage depends on environment access, Dataverse security roles and Microsoft reporting availability. This integration targets commercial cloud environments. It does not read conversation text or report individual users of each agent.
+Choose the same work account and tenant you use for the dashboard. Run option **1** and open **Agents**.
 
-## Access and privacy
+![Sample agent inventory with environment access, publication history and managed status](docs/agents.png)
 
-The script uses delegated Microsoft Graph permissions `Reports.Read.All` and `LicenseAssignment.Read.All`. Your organisation may require administrator consent and an appropriate reporting role. Directory access can affect licence-holder matching. The client ID in the script identifies [Microsoft Graph Command Line Tools](https://learn.microsoft.com/troubleshoot/azure/active-directory/verify-first-party-apps-sign-in). The dashboard uses the authentication module's bundled Microsoft sign-in library and does not save passwords or access tokens in its files.
+**Inventory** lists [Dataverse agent records](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/bot) in environments you can read. Search by agent name, ID or environment. An active record or publication date alone cannot tell you whether anyone used an agent.
 
-**Keep the working folder private.** Anyone who can read `Dashboard.html` or `History.json` can see the saved data without signing in. Both files can contain historical names, email addresses, licences, usage, agent inventory, credit data and imported records. Use a separate clean folder for each organisation. Check shared drives, cloud sync and backups before running a live refresh.
+**Consumption** covers the last 28 complete UTC days. Group billed and non-billed credits by agent or resource, environment, feature or day. An empty credit report does not establish zero activity.
 
-## Publishing changes
+![Sample daily Copilot Credits chart and resource totals split into billed and non-billed credits](docs/credits.png)
 
-The root .gitignore allows only the reviewed project files. Review `git status` and `git diff --cached` before committing. Never force-add reports, logs, CSVs, settings or screenshots of live data. Keep the template's `/*DATA*/null` placeholder intact. Distribute an archive of reviewed source files only. A manually zipped working folder can include ignored data.
+The dashboard saves one agent snapshot per UTC refresh date. Each snapshot covers a rolling window, so adding totals from consecutive snapshots would double-count overlapping dates. Credit reports can take several minutes to generate.
+
+## Permissions
+
+| Data source | Access needed |
+| --- | --- |
+| Microsoft 365 usage | Delegated [`Reports.Read.All`](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/admin-settings/reports/copilotreportroot-getmicrosoft365copilotusageuserdetail) and a supported reporting role, such as Reports Reader. |
+| Licence inventory | Delegated `LicenseAssignment.Read.All`. Matching holders also depends on directory access and visible report identities. |
+| Agent inventory (optional) | A matching Azure CLI session, access to the Power Platform environments and permission to read Dataverse agent records. |
+| Copilot Credits (optional) | The [Power Platform reporting preview](https://learn.microsoft.com/en-us/power-platform/admin/programmability-tutorial-download-copilot-credit-usage-reports) requires delegated access as a Power Platform Administrator, Dynamics 365 Administrator or Global Administrator. |
+
+Your organisation may require administrator consent. The scripts use the public [Microsoft Graph Command Line Tools client ID](https://learn.microsoft.com/troubleshoot/azure/active-directory/verify-first-party-apps-sign-in) and request an account picker on each refresh. The dashboard does not save passwords or access tokens in report files. It does not retrieve conversation text or identify individual users of each agent.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Setup or script execution is blocked | Ask your administrator to review the scripts and approve the required software under your organisation's policy. |
+| Usage appears incomplete | Check the report date, anonymisation settings and permission notices. Choose **2** to retry recent daily reports. |
+| The saved history belongs to another tenant | Extract a fresh copy into a different private folder. Leave the existing history with its original tenant. |
+| Agents are unavailable | Run `az account show` locally and check the active account and tenant. Check **Environment access** for individual Dataverse failures. |
+| Credits are delayed or throttled | Wait before using option **2** again. Check the snapshot date and any cached-data notice. |
+
+## Sharing and contributing
+
+Distribute the [source ZIP](https://github.com/DanielBrownAG/copilot-usage-dashboard/archive/refs/heads/main.zip). A ZIP made from a live working folder can include private files even when Git ignores them. Before submitting changes, review `git diff --cached` and use the fictional preview for screenshots.
+
+[Report a problem](https://github.com/DanielBrownAG/copilot-usage-dashboard/issues) with the launcher option, PowerShell version and a sanitised description. Omit tenant details, account identifiers, tokens and live reports.
+
+---
+
+Archon Gnosis maintains this independent project. Microsoft does not sponsor or endorse it. The Copilot icon comes from [Microsoft's documentation icon collection](https://learn.microsoft.com/en-us/fabric/get-started/icons). Microsoft retains the rights to its trademarks and icons.
